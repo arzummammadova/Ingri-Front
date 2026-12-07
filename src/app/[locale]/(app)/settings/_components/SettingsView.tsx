@@ -12,6 +12,7 @@ import { SectionTitle } from "@/ui/components/primitives";
 import Select from "@/ui/components/Select";
 import AppearanceSection from "./AppearanceSection";
 import ReminderSection from "./ReminderSection";
+import CurrentPlanCard from "@/ui/components/CurrentPlanCard";
 
 export default function SettingsView() {
   const t = useTranslations("settings");
@@ -61,6 +62,7 @@ export default function SettingsView() {
         <Select ariaLabel={t("active")} value={levels.includes(active) ? active : levels[0]} onChange={(value) => setActive(value)} options={levels.map((level) => ({ value: level, label: level }))} className="w-full sm:w-60" />
       </label>
       <Button onClick={() => save.mutate()} disabled={save.isPending}>{t("save")}</Button>
+      <CurrentPlanCard />
       <ReminderSection />
       <AppearanceSection />
     </div>

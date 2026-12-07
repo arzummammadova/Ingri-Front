@@ -1,6 +1,7 @@
 export type User = {
   id: string;
   name: string;
+  displayName?: string;
   email: string;
   bio: string;
   level: string;
@@ -14,7 +15,12 @@ export type User = {
   avatarPreset: string;
   avatarUrl: string;
   gender?: "female" | "male" | "";
-  role: "user" | "admin";
+  /** RBAC role slug: "admin", "moderator", "user" or a custom role. */
+  role: string;
+  /** Effective permissions (role + granted − revoked), computed by the backend. */
+  permissions?: Permission[];
+  /** Current subscription plan (the default free plan when none is assigned or it expired). */
+  plan?: CurrentPlan | null;
   isVerified: boolean;
   xp: number;
   streak: number;
@@ -217,3 +223,51 @@ export type UserFlashcard = {
   status: "new" | "learning" | "known";
   createdAt: string;
 };
+
+export type Permission =
+  | "admin.access"
+  | "stats.read"
+  | "users.read"
+  | "users.update"
+  | "users.permissions"
+  | "roles.manage"
+  | "plans.manage"
+  | "content.manage";
+
+export type BillingPeriod = "free" | "month" | "year" | "lifetime";
+
+export type Plan = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  price: number;
+  currency: string;
+  billingPeriod: BillingPeriod;
+  features: string[];
+  active: boolean;
+  sortOrder: number;
+  isDefault: boolean;
+  users?: number;
+};
+
+export type CurrentPlan = Plan & { expiresAt: string | null; assignedAt: string | null };
+
+export type Role = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  permissions: Permission[];
+  system: boolean;
+  users?: number;
+};
+
+export type AdminUser = User & {
+  permissionOverrides: { grant: Permission[]; revoke: Permission[] };
+  assignedPlan: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type Paged<T> = { items: T[]; total: number; page: number; limit: number; pages: number };

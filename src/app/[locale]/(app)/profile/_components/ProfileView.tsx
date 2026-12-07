@@ -15,6 +15,7 @@ import { PersonAvatar, SectionTitle } from "@/ui/components/primitives";
 import { avatarSrc } from "@/lib/utils";
 import { routes } from "@/config/routes";
 import { notify, errorCode } from "@/lib/toast";
+import CurrentPlanCard from "@/ui/components/CurrentPlanCard";
 
 const presets = ["aysel", "nigar", "elvin", "kamran", "sabina", "rashad", "gunel", "tural"];
 const goals = ["travel", "work", "exams", "daily"] as const;
@@ -78,6 +79,7 @@ export default function ProfileView() {
           <Link href={routes.security} className="text-sm font-semibold">{t("securityTitle")}</Link>
         </div>
       </div>
+      <CurrentPlanCard />
       <form onSubmit={onSubmit} className="glass grid gap-4 rounded-xl p-6">
         <div className="grid gap-2"><Label htmlFor="username">{t("username")}</Label><Input id="username" name="username" defaultValue={user.username || user.name} required minLength={3} maxLength={20} pattern="[a-z0-9._]{3,20}" autoCapitalize="none" spellCheck={false} /><p className="text-xs text-muted-foreground">{auth("usernameHint")}</p></div>
         <div className="grid gap-2"><Label htmlFor="bio">{t("bio")}</Label><Textarea id="bio" name="bio" defaultValue={user.bio} maxLength={280} /></div>

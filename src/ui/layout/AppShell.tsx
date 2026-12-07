@@ -21,6 +21,8 @@ import {
   Tv,
   UserRound,
   Waves,
+  Gem,
+  ShieldCheck,
 } from "lucide-react";
 import { useEffect } from "react";
 import { useTranslations } from "next-intl";
@@ -31,6 +33,7 @@ import { cn } from "@/lib/utils";
 import Header from "./Header";
 import Footer from "./Footer";
 import { useAuth } from "@/hooks/useAuth";
+import { useCan } from "@/hooks/usePermissions";
 import { avatarSrc } from "@/lib/utils";
 import { IngriMark, Wordmark } from "./Logo";
 import { Tooltip } from "@/ui/components/Popover";
@@ -56,6 +59,8 @@ const icons = {
   leaderboard: Trophy,
   points: Sparkles,
   plan: ListChecks,
+  pricing: Gem,
+  admin: ShieldCheck,
   settings: Settings,
   profile: UserRound,
 };
@@ -112,6 +117,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const router = useRouter();
   const { collapsed, toggle } = useSidebar();
+  const { can } = useCan();
+  const showAdmin = can("admin.access");
   useEffect(() => {
     if (user && user.placementCompleted === false && pathname !== routes.onboarding) {
       router.replace(routes.onboarding);
@@ -156,6 +163,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           {mainNav.map((item) => (
             <NavLink key={item.href} href={item.href} label={t(item.key)} active={active(item.href)} icon={item.key} collapsed={collapsed} />
           ))}
+          {showAdmin && <NavLink href={routes.admin} label={t("admin")} active={active(routes.admin)} icon="admin" collapsed={collapsed} />}
         </nav>
         {user && (
           <div className="sidebar-user mt-4 flex items-center gap-3 rounded-lg bg-paper/10 p-2.5">
@@ -212,7 +220,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
           <nav className="grid grid-cols-3 gap-3 px-5 pt-6">
-            {[...mainNav.filter((item) => item.key !== "settings" && !bottomNav.some((b) => b.href === item.href)), { key: "flashcards", href: routes.flashcards }].map((item, i) => {
+            {[...mainNav.filter((item) => item.key !== "settings" && !bottomNav.some((b) => b.href === item.href)), { key: "flashcards", href: routes.flashcards }, ...(showAdmin ? [{ key: "admin", href: routes.admin }] : [])].map((item, i) => {
               const Icon = icons[(item.key in icons ? item.key : "words") as keyof typeof icons];
               return (
                 <Link
